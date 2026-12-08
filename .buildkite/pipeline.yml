@@ -1,4 +1,28 @@
 steps:
+  - label: ":dotnet: .NET build"
+    key: "dotnet-build"
+    agents:
+      queue: "linux-large"
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    cache:
+      name: "nuget-packages"
+      paths:
+        - ".nuget-packages"
+    command: |
+      set -euo pipefail
+      export NUGET_PACKAGES="$$PWD/.nuget-packages"
+      echo "--- :package: Installing .NET SDK (channel 10.0, per global.json)"
+      curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+      bash /tmp/dotnet-install.sh --channel 10.0 --install-dir "$$HOME/.dotnet"
+      export PATH="$$HOME/.dotnet:$$PATH"
+      dotnet --version
+      echo "--- :nuget: Restoring"
+      dotnet restore
+      echo "--- :microsoft: Building solution"
+      dotnet build Kavita.sln --no-restore --configuration Debug
+
   - label: ":angular: UI build"
     key: "ui-build"
     agents:
